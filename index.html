@@ -1,0 +1,873 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Brain Tumor Detection and Prediction System</title>
+  <style>
+    :root {
+      --bg: #eef5fb;
+      --bg-2: #dcecf8;
+      --card: rgba(255, 255, 255, 0.72);
+      --card-solid: #ffffff;
+      --text: #0f172a;
+      --muted: #475569;
+      --primary: #0b4f8a;
+      --primary-2: #0e7490;
+      --accent: #38bdf8;
+      --border: rgba(15, 23, 42, 0.08);
+      --shadow: 0 18px 45px rgba(2, 32, 71, 0.12);
+      --success: #16a34a;
+      --danger: #dc2626;
+      --radius: 22px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body {
+      font-family: Inter, "Segoe UI", Roboto, Arial, sans-serif;
+      background:
+        radial-gradient(circle at top, rgba(56, 189, 248, 0.14), transparent 30%),
+        linear-gradient(180deg, var(--bg), var(--bg-2));
+      color: var(--text);
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    a { color: inherit; text-decoration: none; }
+
+    .container {
+      width: min(1180px, calc(100% - 24px));
+      margin: 0 auto;
+    }
+
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      backdrop-filter: blur(16px);
+      background: rgba(255, 255, 255, 0.6);
+      border-bottom: 1px solid rgba(255,255,255,0.5);
+    }
+
+    .topbar-inner {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      padding: 14px 0;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-weight: 800;
+      letter-spacing: 0.2px;
+      color: var(--primary);
+    }
+
+    .brand-badge {
+      width: 42px;
+      height: 42px;
+      border-radius: 14px;
+      display: grid;
+      place-items: center;
+      background: linear-gradient(135deg, var(--primary), var(--accent));
+      color: white;
+      box-shadow: 0 10px 22px rgba(11, 79, 138, 0.25);
+      font-size: 1.1rem;
+    }
+
+    .toggle-wrap {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      color: var(--muted);
+      font-size: 0.95rem;
+      user-select: none;
+    }
+
+    .switch {
+      width: 58px;
+      height: 32px;
+      border-radius: 999px;
+      background: #cbd5e1;
+      position: relative;
+      cursor: pointer;
+      transition: 0.25s ease;
+    }
+
+    .switch::after {
+      content: "";
+      position: absolute;
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      top: 3px;
+      left: 3px;
+      background: white;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.18);
+      transition: 0.25s ease;
+    }
+
+    body.dark {
+      --bg: #07111d;
+      --bg-2: #0b1728;
+      --card: rgba(11, 23, 42, 0.72);
+      --card-solid: #0f172a;
+      --text: #e5eef8;
+      --muted: #b7c5d6;
+      --border: rgba(148, 163, 184, 0.16);
+      --shadow: 0 18px 45px rgba(0, 0, 0, 0.38);
+      background:
+        radial-gradient(circle at top, rgba(56, 189, 248, 0.12), transparent 30%),
+        linear-gradient(180deg, #07111d, #0b1728);
+    }
+
+    body.dark .topbar {
+      background: rgba(7, 17, 29, 0.72);
+      border-bottom: 1px solid rgba(255,255,255,0.08);
+    }
+
+    body.dark .switch {
+      background: #334155;
+    }
+
+    body.dark .switch::after {
+      transform: translateX(26px);
+    }
+
+    .hero {
+      padding: 54px 0 24px;
+    }
+
+    .hero-grid {
+      display: grid;
+      grid-template-columns: 1.15fr 0.85fr;
+      gap: 26px;
+      align-items: center;
+    }
+
+    .hero-card {
+      padding: 34px;
+      border-radius: 30px;
+      background: linear-gradient(135deg, rgba(11,79,138,0.96), rgba(14,116,144,0.92));
+      color: white;
+      box-shadow: 0 24px 60px rgba(11, 79, 138, 0.25);
+      overflow: hidden;
+      position: relative;
+      isolation: isolate;
+    }
+
+    .hero-card::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background:
+        radial-gradient(circle at 20% 20%, rgba(255,255,255,0.18), transparent 30%),
+        radial-gradient(circle at 80% 30%, rgba(56,189,248,0.22), transparent 22%);
+      z-index: -1;
+    }
+
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 14px;
+      border-radius: 999px;
+      background: rgba(255,255,255,0.14);
+      border: 1px solid rgba(255,255,255,0.18);
+      font-size: 0.92rem;
+      margin-bottom: 16px;
+    }
+
+    .hero h1 {
+      font-size: clamp(2rem, 4vw, 3.5rem);
+      line-height: 1.05;
+      margin-bottom: 14px;
+      letter-spacing: -0.03em;
+    }
+
+    .hero p {
+      font-size: clamp(1rem, 1.5vw, 1.15rem);
+      line-height: 1.7;
+      color: rgba(255,255,255,0.92);
+      max-width: 62ch;
+    }
+
+    .hero-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-top: 22px;
+    }
+
+    .btn {
+      border: none;
+      outline: none;
+      cursor: pointer;
+      border-radius: 999px;
+      padding: 14px 22px;
+      font-weight: 700;
+      font-size: 0.98rem;
+      transition: transform 0.2s ease, box-shadow 0.2s ease, opacity 0.2s ease;
+    }
+
+    .btn:hover { transform: translateY(-2px); }
+    .btn-primary {
+      background: linear-gradient(135deg, #ffffff, #dff4ff);
+      color: var(--primary);
+      box-shadow: 0 12px 22px rgba(0,0,0,0.14);
+    }
+    .btn-secondary {
+      background: rgba(255,255,255,0.12);
+      color: white;
+      border: 1px solid rgba(255,255,255,0.2);
+    }
+    .btn:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+      transform: none;
+    }
+
+    .hero-visual {
+      display: grid;
+      place-items: center;
+      min-height: 360px;
+      border-radius: 30px;
+      background: linear-gradient(180deg, rgba(255,255,255,0.68), rgba(255,255,255,0.42));
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .hero-visual::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background:
+        radial-gradient(circle at center, rgba(56,189,248,0.18), transparent 40%),
+        radial-gradient(circle at 60% 40%, rgba(11,79,138,0.08), transparent 28%);
+      pointer-events: none;
+    }
+
+    .dice {
+      font-size: clamp(4rem, 14vw, 7rem);
+      line-height: 1;
+      display: inline-block;
+      transform-origin: center center;
+      animation: float 3.8s ease-in-out infinite;
+      filter: drop-shadow(0 18px 18px rgba(2, 32, 71, 0.18));
+      z-index: 1;
+    }
+
+    @keyframes float {
+      0%,100% { transform: translateY(0) rotate(0deg); }
+      50% { transform: translateY(-10px) rotate(12deg); }
+    }
+
+    @keyframes diceRoll {
+      0% { transform: rotate(0deg) scale(1); }
+      20% { transform: rotate(90deg) scale(1.08); }
+      40% { transform: rotate(180deg) scale(1.12); }
+      60% { transform: rotate(270deg) scale(1.08); }
+      100% { transform: rotate(360deg) scale(1); }
+    }
+
+    .rolling {
+      animation: diceRoll 0.95s ease-in-out;
+    }
+
+    .section {
+      padding: 26px 0;
+    }
+
+    .section-title {
+      font-size: clamp(1.35rem, 2vw, 2rem);
+      margin-bottom: 16px;
+      color: var(--primary);
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      backdrop-filter: blur(18px);
+    }
+
+    .card-pad { padding: 22px; }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 22px;
+    }
+
+    .muted { color: var(--muted); }
+
+    .upload-box {
+      border: 2px dashed rgba(11,79,138,0.35);
+      background: rgba(255,255,255,0.5);
+      border-radius: 24px;
+      padding: 24px;
+      min-height: 280px;
+      display: grid;
+      place-items: center;
+      text-align: center;
+      transition: 0.2s ease;
+      cursor: pointer;
+      position: relative;
+      overflow: hidden;
+    }
+
+    body.dark .upload-box {
+      background: rgba(15, 23, 42, 0.45);
+    }
+
+    .upload-box.dragover {
+      border-color: var(--accent);
+      background: rgba(56,189,248,0.1);
+      transform: scale(1.01);
+    }
+
+    .upload-icon {
+      font-size: 3rem;
+      color: var(--primary);
+      margin-bottom: 10px;
+    }
+
+    .upload-input {
+      display: none;
+    }
+
+    .preview {
+      width: 100%;
+      max-height: 280px;
+      object-fit: contain;
+      border-radius: 18px;
+      border: 1px solid var(--border);
+      background: rgba(255,255,255,0.7);
+    }
+
+    .actions-row {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-top: 16px;
+    }
+
+    .progress-wrap {
+      margin-top: 16px;
+      display: none;
+    }
+
+    .progress-bar {
+      width: 100%;
+      height: 10px;
+      border-radius: 999px;
+      background: rgba(148,163,184,0.28);
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      width: 0%;
+      height: 100%;
+      border-radius: inherit;
+      background: linear-gradient(90deg, var(--primary), var(--accent));
+      transition: width 0.18s ease;
+    }
+
+    .loader {
+      width: 44px;
+      height: 44px;
+      border: 4px solid rgba(148,163,184,0.25);
+      border-top-color: var(--primary);
+      border-radius: 50%;
+      animation: spin 1s linear infinite;
+      margin: 0 auto 12px;
+    }
+
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    .results-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 14px;
+    }
+
+    .result-card {
+      background: var(--card-solid);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 18px;
+      box-shadow: var(--shadow);
+    }
+
+    .result-label {
+      font-size: 0.92rem;
+      color: var(--muted);
+      margin-bottom: 8px;
+    }
+
+    .result-value {
+      font-size: 1.2rem;
+      font-weight: 800;
+      color: var(--primary);
+      word-break: break-word;
+    }
+
+    .workflow {
+      display: grid;
+      grid-template-columns: repeat(6, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    .step {
+      padding: 16px 14px;
+      border-radius: 18px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      text-align: center;
+      box-shadow: var(--shadow);
+    }
+
+    .step-num {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      margin: 0 auto 10px;
+      display: grid;
+      place-items: center;
+      color: white;
+      background: linear-gradient(135deg, var(--primary), var(--accent));
+      font-weight: 800;
+    }
+
+    .stack {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .chip {
+      padding: 10px 14px;
+      border-radius: 999px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow);
+      color: var(--text);
+      font-weight: 600;
+    }
+
+    .footer {
+      padding: 26px 0 40px;
+      color: var(--muted);
+      text-align: center;
+    }
+
+    .alert {
+      margin-top: 14px;
+      padding: 12px 14px;
+      border-radius: 14px;
+      display: none;
+      font-weight: 600;
+    }
+
+    .alert.error {
+      display: block;
+      background: rgba(220,38,38,0.1);
+      color: var(--danger);
+      border: 1px solid rgba(220,38,38,0.18);
+    }
+
+    .alert.success {
+      display: block;
+      background: rgba(22,163,74,0.1);
+      color: var(--success);
+      border: 1px solid rgba(22,163,74,0.18);
+    }
+
+    @media (max-width: 1024px) {
+      .hero-grid, .grid-2 { grid-template-columns: 1fr; }
+      .workflow { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+      .results-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+
+    @media (max-width: 640px) {
+      .container { width: min(100% - 18px, 1180px); }
+      .hero { padding-top: 24px; }
+      .hero-card, .hero-visual, .card-pad { border-radius: 20px; }
+      .hero-card { padding: 22px; }
+      .hero-visual { min-height: 240px; }
+      .workflow { grid-template-columns: 1fr; }
+      .results-grid { grid-template-columns: 1fr; }
+      .topbar-inner { flex-direction: column; align-items: flex-start; }
+      .btn { width: 100%; }
+      .hero-actions { flex-direction: column; }
+    }
+  </style>
+</head>
+<body>
+  <div class="topbar">
+    <div class="container topbar-inner">
+      <div class="brand">
+        <div class="brand-badge">AI</div>
+        <div>
+          <div>Brain Tumor Detection</div>
+          <small class="muted">Deep Learning Project</small>
+        </div>
+      </div>
+
+      <div class="toggle-wrap">
+        <span>Light</span>
+        <div class="switch" id="themeSwitch" aria-label="Toggle dark mode"></div>
+        <span>Dark</span>
+      </div>
+    </div>
+  </div>
+
+  <main>
+    <section class="hero">
+      <div class="container hero-grid">
+        <div class="hero-card">
+          <div class="eyebrow">Medical Imaging • Deep Learning • Prediction</div>
+          <h1>Brain Tumor Detection using Deep Learning</h1>
+          <p>Upload MRI scans to detect tumor size and predict future growth using a responsive AI-powered interface connected to your backend model.</p>
+          <div class="hero-actions">
+            <button class="btn btn-primary" id="uploadBtn">Upload MRI Scan</button>
+          </div>
+        </div>
+
+        <div class="hero-visual card">
+          <div id="dice" class="dice">🎲</div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="container">
+        <div class="card card-pad">
+          <h2 class="section-title">About the Project</h2>
+          <p class="muted">
+            This system uses deep learning to analyze MRI images, detect tumor presence, calculate current tumor size, and predict future tumor growth using a trained model.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="container grid-2">
+        <div class="card card-pad">
+          <h2 class="section-title">Upload Section</h2>
+
+          <div id="dropZone" class="upload-box">
+            <div>
+              <div class="upload-icon">⬆️</div>
+              <h3>Drag and drop MRI image</h3>
+              <p class="muted">or click to choose a file</p>
+              <p class="muted" style="margin-top: 8px;">Accepted files: .jpg, .png, .jpeg</p>
+            </div>
+          </div>
+
+          <input id="fileInput" class="upload-input" type="file" accept="image/jpeg,image/png,.jpg,.jpeg,.png" />
+
+          <div id="previewWrap" style="display:none; margin-top:16px;">
+            <h3 style="margin-bottom:10px;">Preview</h3>
+            <img id="previewImg" class="preview" alt="MRI preview" />
+          </div>
+
+          <div class="actions-row">
+            <button class="btn btn-primary" id="analyzeBtn" disabled>Analyze Image</button>
+            <button class="btn btn-secondary" id="clearBtn" type="button">Clear</button>
+          </div>
+
+          <div id="message" class="alert"></div>
+
+          <div id="processing" class="progress-wrap">
+            <div class="loader"></div>
+            <p style="text-align:center; margin-bottom:10px;">Analyzing using Deep Learning Model...</p>
+            <div class="progress-bar"><div id="progressFill" class="progress-fill"></div></div>
+          </div>
+        </div>
+
+        <div class="card card-pad">
+          <h2 class="section-title">Visualization</h2>
+          <p class="muted" style="margin-bottom:14px;">Processed MRI image with highlighted tumor region.</p>
+          <img id="resultImg" class="preview" alt="Processed MRI result" />
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="container">
+        <div class="card card-pad">
+          <h2 class="section-title">Results</h2>
+          <div class="results-grid">
+            <div class="result-card">
+              <div class="result-label">Tumor Detected</div>
+              <div class="result-value" id="tumorDetected">—</div>
+            </div>
+            <div class="result-card">
+              <div class="result-label">Current Tumor Size</div>
+              <div class="result-value" id="currentSize">—</div>
+            </div>
+            <div class="result-card">
+              <div class="result-label">Predicted Future Size</div>
+              <div class="result-value" id="predictedSize">—</div>
+            </div>
+            <div class="result-card">
+              <div class="result-label">Confidence Score</div>
+              <div class="result-value" id="confidence">—</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="container">
+        <div class="card card-pad">
+          <h2 class="section-title">Model Workflow</h2>
+          <div class="workflow">
+            <div class="step"><div class="step-num">1</div><div>Input MRI Image</div></div>
+            <div class="step"><div class="step-num">2</div><div>Preprocessing</div></div>
+            <div class="step"><div class="step-num">3</div><div>Deep Learning Model (CNN)</div></div>
+            <div class="step"><div class="step-num">4</div><div>Tumor Detection</div></div>
+            <div class="step"><div class="step-num">5</div><div>Size Estimation</div></div>
+            <div class="step"><div class="step-num">6</div><div>Future Prediction</div></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="container">
+        <div class="card card-pad">
+          <h2 class="section-title">Technology Stack</h2>
+          <div class="stack">
+            <span class="chip">Frontend: HTML, CSS, JavaScript</span>
+            <span class="chip">Backend: Python, Flask / FastAPI</span>
+            <span class="chip">Model: CNN / Deep Learning</span>
+            <span class="chip">Libraries: TensorFlow / PyTorch</span>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="container">
+      <p>Project by: Your Name</p>
+      <p>Course / College Info • Contact details</p>
+    </div>
+  </footer>
+
+  <script>
+    const body = document.body;
+    const themeSwitch = document.getElementById('themeSwitch');
+    const uploadBtn = document.getElementById('uploadBtn');
+    const fileInput = document.getElementById('fileInput');
+    const dropZone = document.getElementById('dropZone');
+    const previewWrap = document.getElementById('previewWrap');
+    const previewImg = document.getElementById('previewImg');
+    const resultImg = document.getElementById('resultImg');
+    const analyzeBtn = document.getElementById('analyzeBtn');
+    const clearBtn = document.getElementById('clearBtn');
+    const processing = document.getElementById('processing');
+    const progressFill = document.getElementById('progressFill');
+    const message = document.getElementById('message');
+    const dice = document.getElementById('dice');
+
+    const tumorDetectedEl = document.getElementById('tumorDetected');
+    const currentSizeEl = document.getElementById('currentSize');
+    const predictedSizeEl = document.getElementById('predictedSize');
+    const confidenceEl = document.getElementById('confidence');
+
+    let selectedFile = null;
+    let progressTimer = null;
+
+    themeSwitch.addEventListener('click', () => body.classList.toggle('dark'));
+    uploadBtn.addEventListener('click', () => fileInput.click());
+
+    function rollDice() {
+      dice.classList.remove('rolling');
+      void dice.offsetWidth;
+      dice.classList.add('rolling');
+    }
+
+    window.addEventListener('load', () => {
+      rollDice();
+      setInterval(rollDice, 4000);
+    });
+
+    dice.addEventListener('animationend', () => {
+      dice.classList.remove('rolling');
+    });
+
+    function showMessage(text, type) {
+      message.className = 'alert ' + type;
+      message.textContent = text;
+      message.style.display = 'block';
+    }
+
+    function clearMessage() {
+      message.className = 'alert';
+      message.textContent = '';
+      message.style.display = 'none';
+    }
+
+    function setLoading(isLoading) {
+      processing.style.display = isLoading ? 'block' : 'none';
+      analyzeBtn.disabled = isLoading || !selectedFile;
+      clearBtn.disabled = isLoading;
+      if (isLoading) {
+        progressFill.style.width = '0%';
+        let progress = 0;
+        progressTimer = setInterval(() => {
+          progress = Math.min(progress + Math.random() * 12, 92);
+          progressFill.style.width = progress + '%';
+        }, 220);
+      } else {
+        clearInterval(progressTimer);
+        progressTimer = null;
+        progressFill.style.width = '100%';
+        setTimeout(() => {
+          progressFill.style.width = '0%';
+        }, 300);
+      }
+    }
+
+    function setPreview(file) {
+      if (!file) return;
+      const url = URL.createObjectURL(file);
+      previewImg.src = url;
+      resultImg.src = url;
+      previewWrap.style.display = 'block';
+    }
+
+    function resetAll() {
+      selectedFile = null;
+      fileInput.value = '';
+      previewWrap.style.display = 'none';
+      previewImg.src = '';
+      resultImg.src = '';
+      analyzeBtn.disabled = true;
+      clearMessage();
+      setLoading(false);
+      tumorDetectedEl.textContent = '—';
+      currentSizeEl.textContent = '—';
+      predictedSizeEl.textContent = '—';
+      confidenceEl.textContent = '—';
+    }
+
+    fileInput.addEventListener('change', () => {
+      const file = fileInput.files[0];
+      if (!file) return;
+
+      if (!file.type.startsWith('image/')) {
+        showMessage('Please upload only an image file (.jpg or .png).', 'error');
+        return;
+      }
+
+      if (!['image/jpeg', 'image/png'].includes(file.type)) {
+        showMessage('Only JPG and PNG files are allowed.', 'error');
+        return;
+      }
+
+      selectedFile = file;
+      clearMessage();
+      setPreview(file);
+      analyzeBtn.disabled = false;
+      showMessage('Image ready for analysis.', 'success');
+    });
+
+    function handleDrop(files) {
+      const file = files && files[0];
+      if (!file) return;
+
+      if (!file.type.startsWith('image/')) {
+        showMessage('Please upload only an image file (.jpg or .png).', 'error');
+        return;
+      }
+
+      if (!['image/jpeg', 'image/png'].includes(file.type)) {
+        showMessage('Only JPG and PNG files are allowed.', 'error');
+        return;
+      }
+
+      selectedFile = file;
+      fileInput.value = '';
+      clearMessage();
+      setPreview(file);
+      analyzeBtn.disabled = false;
+      showMessage('Image ready for analysis.', 'success');
+    }
+
+    dropZone.addEventListener('click', () => fileInput.click());
+    dropZone.addEventListener('dragover', e => {
+      e.preventDefault();
+      dropZone.classList.add('dragover');
+    });
+    dropZone.addEventListener('dragleave', () => dropZone.classList.remove('dragover'));
+    dropZone.addEventListener('drop', e => {
+      e.preventDefault();
+      dropZone.classList.remove('dragover');
+      handleDrop(e.dataTransfer.files);
+    });
+
+    clearBtn.addEventListener('click', resetAll);
+
+    analyzeBtn.addEventListener('click', async () => {
+      if (!selectedFile) {
+        showMessage('Please upload an MRI image first.', 'error');
+        return;
+      }
+
+      clearMessage();
+      setLoading(true);
+      rollDice();
+
+      try {
+        const formData = new FormData();
+        formData.append('file', selectedFile);
+
+        const response = await fetch('/predict', {
+          method: 'POST',
+          body: formData
+        });
+
+        if (!response.ok) {
+          throw new Error('Server returned ' + response.status);
+        }
+
+        const data = await response.json();
+
+        tumorDetectedEl.textContent = data.tumor_detected ? 'Yes' : 'No';
+        currentSizeEl.textContent = data.current_size || '—';
+        predictedSizeEl.textContent = data.predicted_size || '—';
+        confidenceEl.textContent = data.confidence || '—';
+
+        if (data.processed_image_url) {
+          resultImg.src = data.processed_image_url;
+        } else if (previewImg.src) {
+          resultImg.src = previewImg.src;
+        }
+
+        showMessage('Analysis completed successfully.', 'success');
+      } catch (err) {
+        console.error(err);
+        tumorDetectedEl.textContent = 'Error';
+        currentSizeEl.textContent = '—';
+        predictedSizeEl.textContent = '—';
+        confidenceEl.textContent = '—';
+        showMessage('Unable to analyze image. Please check your backend /predict API.', 'error');
+      } finally {
+        setLoading(false);
+      }
+    });
+  </script>
+</body>
+</html>
